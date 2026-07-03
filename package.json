@@ -1,0 +1,28 @@
+{
+  "name": "opentelemetry_zipkin",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "docker": "docker compose up",
+    "service-a": "nodemon service-a",
+    "service-b": "nodemon service-b",
+    "service-c": "nodemon service-c",
+    "service-d": "nodemon service-d",
+    "dev": "concurrently \"npm run docker\" \"npm run service-a\" \"npm run service-b\" \"npm run service-c\" \"npm run service-d\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/auto-instrumentations-node": "^0.77.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.219.0",
+    "@opentelemetry/sdk-node": "^0.219.0",
+    "autocannon": "^8.0.0",
+    "axios": "^1.18.1",
+    "concurrently": "^9.2.3",
+    "express": "^5.2.1",
+    "nodemon": "^3.1.14"
+  }
+}
