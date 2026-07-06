@@ -28,3 +28,19 @@ curl -X POST http://localhost:3001/serviceA3
 3) Abrir Zikpig entrando a esta URL: http://localhost:9411/zipkin
 
 4) Por ultimo "Run Query"
+
+# Como probar la concurrencia
+
+1) Primero levantar los servicios con "npm run dev"
+
+2) Luego usar estos tres comandos en otro terminal:
+
+npx autocannon -c 500 -d 20 -m POST http://localhost:3001/serviceA1
+
+npx autocannon -c 500 -d 20 -m POST http://localhost:3001/serviceA2                            
+
+npx autocannon -c 500 -d 20 -m POST http://localhost:3001/serviceA3
+
+3) Abrir Zikpig con esta URL: http://localhost:9411/zipkin
+
+4) Clikear "Run Query"
