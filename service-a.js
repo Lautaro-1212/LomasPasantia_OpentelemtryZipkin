@@ -1,24 +1,22 @@
-process.env.OTEL_SERVICE_NAME = 'service-a';
+const otelConfig = require('./modelOtelConfig');
+const configOtel = new otelConfig({serviceName: "service-a"});
 
-require('./otel')
-const { trace, context } = require('@opentelemetry/api');
 const express = require('express')
 const axios = require('axios')
-
 const app = express()
 
 app.use(express.json())
 
-const tracer = trace.getTracer('orden-service');
+configOtel.createTrace("service-a")
 
 app.post('/serviceA1', async (req, res) => {
 
-    const span = tracer.startSpan('A1');
+    const span = configOtel.createSpan('A1')
 
     try {
-
+        configOtel.runWithSpan(span, async () =>
         await context.with(
-            trace.setSpan(context.active(), span),
+            trace.setSpan(context.active(), span),            
             async () => {
 
                 console.log('Service A1 -> Service B1');
@@ -34,6 +32,7 @@ app.post('/serviceA1', async (req, res) => {
                 });
 
             }
+            )
         );
 
     } finally {
