@@ -23,9 +23,7 @@ app.post('/serviceA1', async (req, res) => {
         const response = await axios.post(
             'http://localhost:3002/serviceB1',
             { amount: 100 },
-            { 
-                httpAgent: new http.Agent({ keepAlive: true })
-            }
+            { httpAgent: new http.Agent({ keepAlive: true }) }
         );
 
         res.json({
@@ -39,59 +37,42 @@ app.post('/serviceA1', async (req, res) => {
 })
 
 app.post('/serviceA2', async (req, res) =>{
-    const span = tracer.startSpan('A2');
 
     try {
 
-        await context.with(
-            trace.setSpan(context.active(), span),
-            async () => {
+        console.log('Service A2 -> Service B2');
 
-                console.log('Service A2 -> Service B2');
-
-                const response = await axios.post(
-                    'http://localhost:3002/serviceB2',
-                    { amount: 100 }
-                );
-
-                res.json({
-                    message: 'cuenta verificar',
-                    payment: response.data
-                });
-
-            }
+        const response = await axios.post(
+            'http://localhost:3002/serviceB2',
+            { amount: 100 },
+            { httpAgent: new http.Agent({ keepAlive: true }) }
         );
 
+        res.json({
+            message: 'cuenta verificar',
+            payment: response.data
+        });
+
     } finally {
-        span.end();
     }
 })
 
 app.post('/serviceA3', async (req, res) =>{
-    const span = tracer.startSpan('A3');
 
     try {
+        console.log('Service A3 -> Service C1');
 
-        await context.with(
-            trace.setSpan(context.active(), span),
-            async () => {
-
-                console.log('Service A3 -> Service C1');
-
-                const response = await axios.post(
-                    'http://localhost:3003/serviceC1',
-                    { amount: 100 }
-                );
-
-                res.json({
-                    message: 'cuenta verificar',
-                    payment: response.data
-                });
-            }
+        const response = await axios.post(
+            'http://localhost:3003/serviceC1',
+            { amount: 100 },
+            { httpAgent: new http.Agent({ keepAlive: true }) }
         );
 
-    } finally {
-        span.end();
+        res.json({
+            message: 'cuenta verificar',
+            payment: response.data
+        });
+    }finally {
     }
 })
 

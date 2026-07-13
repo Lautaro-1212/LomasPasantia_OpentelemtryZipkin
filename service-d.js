@@ -10,8 +10,6 @@ configOtel.createTrace("service-d")
 
 app.post('/serviceD', async (req, res) => {
 
-  let span;
-
     try{
       console.log('Request de A1 llego exitosamente a D')
       res.json({
