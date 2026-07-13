@@ -1,6 +1,6 @@
 services:
   zipkin:
-    image: openzipkin/zipkin:latest
+    image: openzipkin/zipkin:3.6.1
     container_name: zipkin
     ports:
       - "9411:9411"
@@ -8,6 +8,21 @@ services:
       JAVA_OPTS: "-Xms512m -Xmx2g"
       STORAGE_TYPE: elasticsearch
       ES_HOSTS: http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+  
+  zipkin-dependencies:
+    image: openzipkin/zipkin-dependencies:latest
+    container_name: zipkin-dependencies
+    environment:
+      STORAGE_TYPE: elasticsearch
+      ES_HOSTS: http://elasticsearch:9200
+      ES_INDEX: zipkin  
+      JAVA_OPTS: "-Dspark.io.compression.codec=snappy -Dspark.broadcast.compress=false"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy  
+
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:latest
@@ -28,16 +43,19 @@ services:
       discovery.type: single-node
       xpack.security.enabled: "false"
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
-
       http.cors.enabled: "true"
       http.cors.allow-origin: "http://localhost:8081"
       http.cors.allow-headers: "X-Requested-With,Content-Type,Content-Length,Authorization"
-
     ports:
       - "9200:9200"
-
     volumes:
       - elasticsearch_zipkin_data:/usr/share/elasticsearch/data
+    # Agrega este bloque para avisar cuándo está listo para recibir tráfico
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   elasticsearch_zipkin_data:

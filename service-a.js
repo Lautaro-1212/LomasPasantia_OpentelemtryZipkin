@@ -4,6 +4,8 @@ const configOtel = new otelConfig({serviceName: "service-a"});
 const express = require('express')
 const axios = require('axios')
 const app = express()
+const crypto = require('crypto');
+const http = require('http');
 
 app.use(express.json())
 
@@ -11,32 +13,27 @@ configOtel.createTrace("service-a")
 
 app.post('/serviceA1', async (req, res) => {
 
-    const span = configOtel.createSpan('A1')
+    
+    const key = crypto.randomBytes(16).toString("hex");
 
     try {
-        configOtel.runWithSpan(span, async () =>
-        await context.with(
-            trace.setSpan(context.active(), span),            
-            async () => {
 
-                console.log('Service A1 -> Service B1');
+        console.log('\x1b[36m%s\x1b[0m', 'Service A1 -> Service B1');
 
-                const response = await axios.post(
-                    'http://localhost:3002/serviceB1',
-                    { amount: 100 }
-                );
-
-                res.json({
-                    message: 'orden creada',
-                    payment: response.data
-                });
-
+        const response = await axios.post(
+            'http://localhost:3002/serviceB1',
+            { amount: 100 },
+            { 
+                httpAgent: new http.Agent({ keepAlive: true })
             }
-            )
         );
 
+        res.json({
+            message: 'orden creada',
+            payment: response.data
+        });
+
     } finally {
-        span.end();
     }
 
 })

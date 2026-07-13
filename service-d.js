@@ -1,30 +1,23 @@
-process.env.OTEL_SERVICE_NAME = 'service-d';
-
-require('./otel')
-const { context, trace } = require('@opentelemetry/api');
+const otelConfig = require('./modelOtelConfig');
+const configOtel = new otelConfig({serviceName: "service-d"});
 const express = require('express')
 
 const app = express()
 
 app.use(express.json())
 
-const tracer = trace.getTracer('user-repository');
+configOtel.createTrace("service-d")
 
 app.post('/serviceD', async (req, res) => {
 
-  const span = tracer.startSpan('D');
+  let span;
 
     try{
-      await context.with(
-        trace.setSpan(context.active(), span),
-        async () => {
-          console.log('Request de A1 llego exitosamente a D')
-
-          res.json({ status: 'ok' })
-        }
-      )
+      console.log('Request de A1 llego exitosamente a D')
+      res.json({
+        status:'ok'
+      });
     } finally {
-      span.end()
     }
 })  
 

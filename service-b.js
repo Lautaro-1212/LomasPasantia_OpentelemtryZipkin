@@ -1,7 +1,5 @@
-process.env.OTEL_SERVICE_NAME = 'service-b';
-
-require('./otel')
-const { context, trace } = require('@opentelemetry/api');
+const otelConfig = require('./modelOtelConfig');
+const configOtel = new otelConfig({serviceName: "service-b"});
 const express = require('express')
 const axios = require('axios')
 
@@ -9,29 +7,29 @@ const app = express()
 
 app.use(express.json())
 
-const tracer = trace.getTracer('verificar-service');
+configOtel.createTrace("service-b")
 
 app.post('/serviceB1', async (req, res) => {
 
-  const span = tracer.startSpan('B1');
+    let span 
+    let ctxB1
 
-    try{
-      await context.with(
-        trace.setSpan(context.active(), span),
-        async () => {
-          console.log('Service B1 -> service D')
+    try {
 
-            const response = await axios.post(
-                'http://localhost:3004/serviceD',
-                { amount: 100 }
-            );
+        console.log('\x1b[36m%s\x1b[0m', 'Service B1 -> Service D');
 
-          res.json({ status: 'ok' })
-        }
-      )
+        const response = await axios.post(
+          'http://localhost:3004/serviceD',
+           { amount: 100 }
+        );
+
+        res.json({
+          status:'ok'
+        });
+
     } finally {
-      span.end()
     }
+
 })
 
 app.post('/serviceB2', async (req, res) => {

@@ -4,6 +4,7 @@ const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http')
 const { resourceFromAttributes } = require('@opentelemetry/resources');
 const { SemanticResourceAttributes, METRIC_DOTNET_PROCESS_CPU_TIME } = require('@opentelemetry/semantic-conventions');
 const { trace, context } = require('@opentelemetry/api');
+const { default: axios } = require('axios');
 
 class OtelConfig{
 
@@ -76,14 +77,17 @@ class OtelConfig{
     }
 
     createSpan(name){
-        return this.tracer.startSpan(name);
+        return this.tracer.startSpan(name, undefined, context.active());
     }
 
-    runWithSpan(span, callback){
-        return context.with(
-            trace.setSpan(context.active(), span),
-            callback
-        );
+    createCtx(span){
+      return trace.setSpan(context.active(), span)
+    }
+
+    passContext(ctx, puerto, servicio){
+      context.with(ctx, async () =>{
+        await axios.post(`http://localhost:${puerto}/${servicio}`)
+      })
     }
 }
 
