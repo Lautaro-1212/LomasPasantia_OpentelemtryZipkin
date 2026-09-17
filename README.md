@@ -44,3 +44,7 @@ npx autocannon -c 500 -d 20 -m POST http://localhost:3001/serviceA3
 3) Abrir Zikpig con esta URL: http://localhost:9411/zipkin
 
 4) Clikear "Run Query"
+
+# ¿Como funciona el proyecto?
+
+El proyecto utiliza OpenTelemetry para realizar el tracing distribuido de varios microservicios. Cada servicio tiene configurado OpenTelemetry, que instrumenta las operaciones y genera traces compuestos por diferentes spans. Estos datos se envían mediante OTLP al OpenTelemetry Collector, que los recibe y los exporta hacia Zipkin. Zipkin utiliza Elasticsearch como almacenamiento de los spans, permitiendo después visualizarlos desde su interfaz web. Finalmente, zipkin-dependencies analiza los spans almacenados en Elasticsearch, detecta las relaciones entre los servicios y genera la información necesaria para mostrar el grafo de dependencias.
