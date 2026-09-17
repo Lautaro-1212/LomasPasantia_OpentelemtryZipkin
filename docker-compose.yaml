@@ -17,8 +17,11 @@ services:
     environment:
       STORAGE_TYPE: elasticsearch
       ES_HOSTS: http://elasticsearch:9200
-      ES_INDEX: zipkin  
+      ES_INDEX: zipkin
       JAVA_OPTS: "-Dspark.io.compression.codec=snappy -Dspark.broadcast.compress=false"
+    volumes:
+      - ./run-dependencies.sh:/run-dependencies.sh
+    entrypoint: ["/bin/sh", "/run-dependencies.sh"]
     depends_on:
       elasticsearch:
         condition: service_healthy  
